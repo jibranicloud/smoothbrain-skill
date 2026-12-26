@@ -1,0 +1,10 @@
+refvo_ref.wav — zero-shot cloning reference for tools/narrate_clone.py
+Source: the narrator's reference VO, uploaded 2026-12-26 as
+"Why do boomerangs come back #shorts.mp3" (48.8 s, the boomerang short, same narrator as the
+spiderweb/volcano reference). Cut 5.4-16.5 s: dense speech (ashes -> shark -> "I said the
+mountains, dipshit!" -> semi-genius -> Dave/Vegas), the lowest music-bed share on the file
+(0.28-0.43 low-band energy share vs 0.45-0.50 elsewhere) and it contains both narration and a
+raised character-voice quote (+8.7 st), so the clone learns the narrator's full pitch range.
+Post: highpass 70 Hz + loudnorm to -20 dB RMS-band for a level reference.
+Measured fingerprint of the full upload (see SKILL.md Voice section): 327 wpm effective /
+408 articulation, F0 median 162 Hz, per-word swing 12 st, quotes +3..+11 st over narration.

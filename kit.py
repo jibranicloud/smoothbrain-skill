@@ -77,6 +77,16 @@ def npm_install(d):
     run([tool('npm'), 'install', '--no-audit', '--no-fund', '--loglevel=error'], cwd=d)
 
 
+def bootstrap_pip(vp):
+    """Make sure a fresh venv has pip (some Linux images ship python3-venv without ensurepip)."""
+    r = subprocess.run([vp, '-m', 'pip', '--version'], capture_output=True)
+    if r.returncode == 0: return
+    print('  pip missing in venv, bootstrapping with get-pip.py', flush=True)
+    gz = os.path.join(ROOT, 'get-pip.py')
+    urllib.request.urlretrieve('https://bootstrap.pypa.io/get-pip.py', gz)
+    run([vp, gz, '-q'])
+
+
 def setup(voice):
     print('== checking tools')
     if not need_tools():
@@ -94,8 +104,9 @@ def setup(voice):
         npm_install(os.path.join(ROOT, d))
     print('== Python packages (.venv)')
     if not os.path.exists(venv_python()):
-        run(py + ['-m', 'venv', os.path.join(ROOT, '.venv')])
+        run(py + ['-m', 'venv', '--without-pip', os.path.join(ROOT, '.venv')])
     vp = venv_python()
+    bootstrap_pip(vp)
     run([vp, '-m', 'pip', 'install', '-q', '--upgrade', 'pip'])
     run([vp, '-m', 'pip', 'install', '-q', '-r', os.path.join(ROOT, 'requirements.txt')])
     print('== headless Chromium (Playwright)')
@@ -109,11 +120,16 @@ def setup(voice):
         print('  downloading', f, flush=True)
         urllib.request.urlretrieve(KOKORO + f, dst + '.part'); os.replace(dst + '.part', dst)
     if voice:
-        print('== Liam+ voice (Chatterbox + PyTorch, ~3 GB)')
+        print('== Narrator voice (Chatterbox + PyTorch, ~3 GB)')
         if not os.path.exists(venv_python('.venv-voice')):
-            run(py + ['-m', 'venv', os.path.join(ROOT, '.venv-voice')])
+            run(py + ['-m', 'venv', '--without-pip', os.path.join(ROOT, '.venv-voice')])
         vv = venv_python('.venv-voice')
+        bootstrap_pip(vv)
         run([vv, '-m', 'pip', 'install', '-q', '--upgrade', 'pip'])
+        # CPU wheels first: smaller download and all the kit needs; fall back to default wheels.
+        r = subprocess.run([vv, '-m', 'pip', 'install', '-q', 'torch', 'torchaudio',
+                            '--index-url', 'https://download.pytorch.org/whl/cpu'])
+        if r.returncode: run([vv, '-m', 'pip', 'install', '-q', 'torch', 'torchaudio'])
         run([vv, '-m', 'pip', 'install', '-q', 'chatterbox-tts'])
     print('\nSetup done. Checking...')
     doctor()
@@ -150,8 +166,8 @@ def doctor():
     for f in ('kokoro-v1.0.onnx', 'voices-v1.0.bin'):
         check(f'tools/models/{f}', os.path.exists(os.path.join(ROOT, 'tools', 'models', f)), 'run setup')
     voice = os.path.exists(venv_python('.venv-voice'))
-    print(f"  [{'ok' if voice else 'optional'}] Liam+ voice venv"
-          + ('' if voice else '  -> python kit.py setup --voice (otherwise the Kokoro voice is used)'))
+    print(f"  [{'ok' if voice else 'optional'}] Narrator voice venv"
+          + ('' if voice else '  -> python kit.py setup --voice (otherwise the Kokoro fallback voice is used)'))
     print('\nAll good.' if ok else '\nFix the MISSING items above (open a new terminal after installing tools), then run: python kit.py doctor')
     return ok
 
