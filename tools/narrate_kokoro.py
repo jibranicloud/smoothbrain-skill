@@ -42,7 +42,7 @@ def _shift_f0(w, sr, target, rb, label=''):
 def main():
     p = argparse.ArgumentParser(); p.add_argument('lines'); p.add_argument('out')
     p.add_argument('--length', type=float); p.add_argument('--gap', type=float, default=.25)
-    p.add_argument('--voice', default='am_liam'); p.add_argument('--speed', type=float, default=.85)
+    p.add_argument('--voice', default='am_fenrir'); p.add_argument('--speed', type=float, default=.85)
     p.add_argument('--wpm', type=float); p.add_argument('--f0-target', type=float, dest='f0_target')
     a = p.parse_args()
     d = os.environ.get('KOKORO_DIR') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models')

@@ -1,0 +1,10 @@
+turbo_ref.wav — zero-shot cloning reference for tools/narrate_turbo.py (Chatterbox-Turbo)
+Source: the narrator's reference VO, uploaded 2026-12-27 as "smoothbrain (1).wav"
+(spiderweb short, 51.6 s, 48 kHz stereo). Cut 25.0-38.0 s (13 s, within the 10-15 s
+spec): the measured-best window on the file - high energy (RMS -22 dB, matching the
+file's overall level), wide pitch swings (23.5 st), continuous dense speech, no dead
+air, lowest music-bed share. Post: highpass 70 Hz + loudnorm -20 dB for a level prompt.
+File fingerprint (tools/analyze_voice.py): 260 wpm effective / 334 articulation,
+F0 median 131 Hz, p10-p90 62-239, active speech 69%, RMS -22.0 dB, peak -5.1 dB.
+Note: the owner's spec cited ~160 Hz median / 112-249 p10-p90; the file itself
+measures 131 Hz / 62-239 with the same tooling - the file is the target of record.

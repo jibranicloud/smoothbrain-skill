@@ -77,9 +77,21 @@ def main():
     p.add_argument('--exaggeration', type=float, default=.9); p.add_argument('--cfg', type=float, default=.3)
     p.add_argument('--seed', type=int, default=7); p.add_argument('--gap', type=float, default=.10)
     a = p.parse_args()
+    # The first arg is either the line text or a lines.json path. Auto-detect a json file so
+    # a missing --timeline can never silently speak the filename (2026-12-26 incident).
+    if os.path.isfile(a.text) and a.text.lower().endswith('.json') and not a.timeline:
+        a.timeline = True
+        print(f'  note: {a.text} looks like a lines file, using timeline mode', file=sys.stderr)
+    if a.timeline and not os.path.isfile(a.text):
+        sys.exit(f'lines file not found: {a.text}')
     if not os.path.exists(a.ref): sys.exit(f'no reference clip: {a.ref} (run kit.py setup --voice, see voices/refvo_ref.txt)')
     rb = shutil.which('rubberband')
-    if (a.wpm or a.f0_target) and not rb: print('  warning: rubberband not found, pace/pitch normalization skipped', file=sys.stderr)
+    if (a.wpm or a.f0_target) and not rb:
+        sys.exit('rubberband CLI not found — pace/pitch normalization would be silently skipped.\n'
+                 'Install it first:  sudo apt-get install rubberband-cli   (or your OS equivalent).\n'
+                 'Run without --wpm/--f0-target only if you really want the raw take.')
+    print(f'  preflight ok: ref={os.path.basename(a.ref)} wpm={a.wpm or "-"} f0={a.f0_target or "-"} '
+          f'extag={a.exaggeration} cfg={a.cfg} seed={a.seed}', file=sys.stderr)
     torch.set_num_threads(os.cpu_count() or 4)
     m = ChatterboxTTS.from_pretrained(device='cpu')
     sr = m.sr

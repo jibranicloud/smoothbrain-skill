@@ -1,10 +1,13 @@
-refvo_ref.wav — zero-shot cloning reference for tools/narrate_clone.py
-Source: the narrator's reference VO, uploaded 2026-12-26 as
-"Why do boomerangs come back #shorts.mp3" (48.8 s, the boomerang short, same narrator as the
-spiderweb/volcano reference). Cut 5.4-16.5 s: dense speech (ashes -> shark -> "I said the
-mountains, dipshit!" -> semi-genius -> Dave/Vegas), the lowest music-bed share on the file
-(0.28-0.43 low-band energy share vs 0.45-0.50 elsewhere) and it contains both narration and a
-raised character-voice quote (+8.7 st), so the clone learns the narrator's full pitch range.
-Post: highpass 70 Hz + loudnorm to -20 dB RMS-band for a level reference.
-Measured fingerprint of the full upload (see SKILL.md Voice section): 327 wpm effective /
-408 articulation, F0 median 162 Hz, per-word swing 12 st, quotes +3..+11 st over narration.
+refvo_ref.wav — zero-shot cloning reference for tools/narrate_clone.py / narrate_xtts.py
+Source: the narrator's reference VO, uploaded 2026-12-27 as "smoothbrain (1).wav"
+(spiderweb short, 51.6 s, 48 kHz stereo — the skill's style-target video's narration track).
+Cut 25.0-45.0 s (20 s): the cleanest stretch on the file (music-bed low-band share
+0.15-0.20 vs 0.28+ elsewhere), continuous dense speech, register matching the file's
+overall median F0 of 131 Hz (117-139 Hz across the cut).
+Post: highpass 70 Hz + loudnorm -20 dB for a level reference.
+Measured fingerprint of the full upload (tools/analyze_voice.py): 260 wpm effective /
+334 articulation, F0 median 131 Hz, per-word swing 11.7 st, pitch span 23.5 st.
+QC pin: if a take's median drifts from 131, pass --f0-target 131.
+History: an earlier cut (5.4-16.5 s of the boomerang upload, 11.1 s, median 162 Hz)
+produced a 185 Hz take that did not match the narrator's voice - replaced 2026-12-26.
+Keep the clone source at the register you want out.
