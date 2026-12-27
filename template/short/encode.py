@@ -12,11 +12,13 @@ for f in ('build/video_silent.mp4', 'build/voice.wav', 'build/sfx.wav', 'build/c
 ff = shutil.which('ffmpeg') or sys.exit('ffmpeg not found on PATH')
 # relative paths with forward slashes: no drive-letter colons for the subtitles filter to trip over on Windows
 graph = ("[0:v]subtitles=build/captions.ass:fontsdir=../../fonts[v];"
-         "[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=1.6,asplit=2[vo][sc];"
+         "[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=2.4,asplit=2[vo][sc];"
          "[2:a]volume=0.55[s];[s][sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=300[sd];"
-         "[vo][sd]amix=inputs=2:normalize=0:duration=longest,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
+         "[vo][sd]amix=inputs=2:normalize=0:duration=longest,loudnorm=I=-14.3:TP=-2.0:LRA=3,aresample=48000[a]")
 subprocess.run([ff, '-y', '-loglevel', 'error', '-i', 'build/video_silent.mp4', '-i', 'build/voice.wav', '-i', 'build/sfx.wav',
-                '-filter_complex', graph, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18',
-                '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '192k', '-t', str(DUR), '-movflags', '+faststart',
+                '-filter_complex', graph, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow',
+                '-profile:v', 'high', '-level', '4.2', '-b:v', '19M', '-maxrate', '21M', '-bufsize', '24M',
+                '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
+                '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '256k', '-t', str(DUR), '-movflags', '+faststart',
                 'short_9x16.mp4'], check=True)
 print('wrote', os.path.join(HERE, 'short_9x16.mp4'))
