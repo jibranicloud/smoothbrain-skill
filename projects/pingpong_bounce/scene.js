@@ -14,6 +14,8 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#d8cdb8');
 const camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 200);
+scene.add(camera);
+const faceFill = new THREE.PointLight('#fff2d8', .4, 9, 2); camera.add(faceFill); faceFill.position.set(0, 0, -1.2);
 
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
@@ -53,16 +55,17 @@ function faceOn(head, skinDark) {
 }
 function guy(o = {}) {
   const skin = o.skin || '#eeb98d', skinDark = o.skinDark || '#d9a06e';
-  const shirt = o.shirt || '#3b7dd8', pants = o.pants || '#2b3a55', hair = o.hair || '#6b4a26';
+  const shirt = o.shirt || '#3b7dd8', pants = o.pants || '#2b3a55', hair = o.hair || '#754c28';
   const root = new THREE.Group();
   const parts = {};
   const hips = new THREE.Group(); hips.position.y = .96; root.add(hips); parts.hips = hips;
-  const torso = shadow(new THREE.Mesh(new THREE.CylinderGeometry(.36, .26, .49, 4, 1), mat(shirt)));
-  torso.rotation.y = Math.PI / 4; torso.position.y = .245; hips.add(torso); parts.torso = torso;
-  const neck = shadow(box(.22, .34, .22, skin)); neck.position.y = .50; hips.add(neck);
-  const headG = new THREE.Group(); headG.position.y = .90; hips.add(headG); parts.headG = headG;
+  const torso = shadow(new THREE.Mesh(new THREE.CylinderGeometry(.44, .30, .60, 4, 1), mat(shirt)));
+  torso.rotation.y = Math.PI / 4; torso.position.y = .30; hips.add(torso); parts.torso = torso;
+  const neck = shadow(box(.18, .30, .18, skin)); neck.position.y = .52; hips.add(neck);
+  const headG = new THREE.Group(); headG.position.y = .92; hips.add(headG); parts.headG = headG;
   const head = shadow(new THREE.Mesh(new THREE.IcosahedronGeometry(.30, 1), mat(skin)));
   head.scale.set(.98, 1.15, .92); headG.add(head); parts.headMesh = head;
+  headG.scale.setScalar(.70);   // reference head ≈ 1/5 of standing height (measured 16-22%)
   const face = faceOn(head, skinDark);
   // bowl cap: shell hugs the skull, straight fringe across the forehead, no bun
   const hairTop = shadow(new THREE.Mesh(new THREE.IcosahedronGeometry(.31, 1), mat(hair)));
@@ -73,11 +76,11 @@ function guy(o = {}) {
   const back = shadow(box(.46, .24, .07, hair)); back.position.set(0, .14, -.24); headG.add(back);
   const arm = (side) => {
     const sh = new THREE.Group(); sh.position.set(.34 * side, .52, 0); hips.add(sh);
-    const sleeve = shadow(box(.17, .2, .17, shirt)); sleeve.position.y = -.09; sh.add(sleeve);   // hem at mid-bicep
-    const up = shadow(box(.145, .2, .145, skin)); up.position.y = -.25; sh.add(up);
+    const sleeve = shadow(box(.155, .19, .155, shirt)); sleeve.position.y = -.09; sh.add(sleeve);   // hem at mid-bicep
+    const up = shadow(box(.13, .2, .13, skin)); up.position.y = -.25; sh.add(up);
     const el = new THREE.Group(); el.position.y = -.36; sh.add(el);
-    const fo = shadow(box(.135, .32, .135, skin)); fo.position.y = -.13; el.add(fo);
-    const hand = shadow(ball(.105, skin, 0)); hand.position.y = -.33; el.add(hand);
+    const fo = shadow(box(.12, .32, .12, skin)); fo.position.y = -.13; el.add(fo);
+    const hand = shadow(ball(.095, skin, 0)); hand.position.y = -.33; el.add(hand);
     return { sh, el };
   };
   parts.armL = arm(-1); parts.armR = arm(1);
@@ -722,7 +725,7 @@ function stand(g) { resetPose(g); }
 function camFaceECU(g, fov, u, drift) {
   const f = g.face.f.getWorldPosition(new THREE.Vector3());
   const dir = new THREE.Vector3(Math.sin(g.root.rotation.y), 0, Math.cos(g.root.rotation.y));
-  const p = f.clone().addScaledVector(dir, 2.6);
+  const p = f.clone().addScaledVector(dir, 1.7);
   cam(p.x, f.y + .04, p.z, f.x, f.y, f.z, fov, u, drift || 0);
 }
 function browFurrow(g, k = 1) { g.face.brows.forEach(b => { b.visible = true; b.position.y = .055; b.scale.y = 1.6; }); g.face.brows[0].rotation.z = .3 * k; g.face.brows[1].rotation.z = -.3 * k; }
